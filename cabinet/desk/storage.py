@@ -48,3 +48,29 @@ def initialize_desk_store(path) -> None:
                 pickup_id TEXT NOT NULL
             )
         ''')
+        connection.execute('''
+            CREATE TABLE IF NOT EXISTS verified_corrections (
+                correction_id TEXT PRIMARY KEY NOT NULL,
+                cabinet_id TEXT NOT NULL,
+                evidence TEXT NOT NULL
+            )
+        ''')
+        connection.execute('''
+            CREATE TABLE IF NOT EXISTS correction_members (
+                grant_id TEXT PRIMARY KEY NOT NULL REFERENCES grants(grant_id),
+                correction_id TEXT NOT NULL,
+                actual_slot_id TEXT NOT NULL,
+                actual_deposit_id TEXT NOT NULL
+            )
+        ''')
+        connection.execute('''
+            CREATE TABLE IF NOT EXISTS held_corrected_pickups (
+                grant_id TEXT PRIMARY KEY NOT NULL REFERENCES grants(grant_id),
+                cabinet_id TEXT NOT NULL,
+                slot_id TEXT NOT NULL,
+                deposit_id TEXT NOT NULL,
+                pickup_id TEXT NOT NULL,
+                correction_id TEXT NOT NULL,
+                evidence TEXT NOT NULL
+            )
+        ''')

@@ -2,6 +2,7 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
+from cabinet.correction.service import accept_correction
 from cabinet.deposit.intake import accept_deposit
 from cabinet.deposit.storage import initialize_kiosk_store, kiosk_transaction
 from cabinet.layout.catalog import CabinetError, require_identifier
@@ -41,6 +42,11 @@ class KioskHttpHandler(CabinetJsonHandler):
         if self.route == '/pickups':
             ticket = require_identifier(self.read_json().get('pickup_ticket'), 'pickup_ticket')
             return redeem_pickup(settings.store_path, settings.cabinet_id, settings.receipt_key, ticket).to_json()
+        if self.route == '/corrections':
+            return accept_correction(
+                settings.store_path, settings.cabinet_id,
+                settings.grant_key, settings.receipt_key, self.read_json(),
+            )
         raise CabinetError(404, 'unknown_route')
 
 

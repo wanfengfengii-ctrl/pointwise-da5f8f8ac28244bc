@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from cabinet.deposit.occupancy import CurrentDeposit, remove_matching_deposit
@@ -11,9 +10,16 @@ class ReleasedDeposit:
     actual: CurrentDeposit
 
 
-def release_bound_deposit(connection: sqlite3.Connection, binding: PickupBinding) -> ReleasedDeposit:
+def release_bound_deposit(connection, binding: PickupBinding) -> ReleasedDeposit:
     expected = CurrentDeposit(binding.cabinet_id, binding.slot_id, binding.grant_id, binding.deposit_id)
     actual = remove_matching_deposit(connection, expected)
     if actual is None:
         raise CabinetError(409, 'pickup_not_found')
     return ReleasedDeposit(actual)
+
+
+def release_actual_deposit(connection, actual: CurrentDeposit) -> ReleasedDeposit:
+    removed = remove_matching_deposit(connection, actual)
+    if removed is None:
+        raise CabinetError(409, 'pickup_not_found')
+    return ReleasedDeposit(removed)

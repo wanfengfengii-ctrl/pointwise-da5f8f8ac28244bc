@@ -40,6 +40,18 @@ class DeskHttpHandler(CabinetJsonHandler):
             return reconcile_receipts(settings.store_path, settings.receipt_key, self.read_json())
         raise CabinetError(404, 'unknown_route')
 
+    def reply(self, action) -> None:
+        try:
+            payload = action()
+        except CabinetError as error:
+            self.send_json(error.status, {'error': error.code})
+            return
+        status = getattr(payload, 'http_status', 200)
+        try:
+            self.send_json(status, dict(payload))
+        except (BrokenPipeError, ConnectionResetError):
+            return
+
     def do_GET(self):
         self.reply(self._get)
 
